@@ -1,5 +1,7 @@
 # FIFA player data — validation-first evaluation
 
+[![Automated verification](https://github.com/Ahmed-Mohamed-610/fifa-player-modeling/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ahmed-Mohamed-610/fifa-player-modeling/actions/workflows/ci.yml)
+
 A portfolio extension to Ahmed Khater's original machine-learning coursework using a tabular FIFA game dataset. It compares player market-value regression and overall-rating tier classification. This is an analysis of video-game metadata, **not** actual football player performance, transfer valuation or scouting advice.
 
 The original notebook selected some hyperparameters and compared candidate models on its test split, so those scores are not independent holdout estimates. This extension uses group-disjoint train/validation/test splits (grouping by player name, excluded as a model input), preprocessing within each fitted estimator, training-only rating quartiles and validation-only selection. The selected models alone are refitted on train + validation and evaluated against an untouched holdout. Rating and market value are excluded from classification; future potential and total stats may still be related to the game's rating algorithm, so this is contemporaneous tier estimation rather than forecasting.

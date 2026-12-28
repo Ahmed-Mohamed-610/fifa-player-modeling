@@ -1,0 +1,19 @@
+# Keep original datasets, player-level data and generated artifacts private
+*.csv
+*.parquet
+*.xlsx
+*.jsonl
+*.sqlite
+*.db
+*.pkl
+*.joblib
+/data/
+/results/
+/outputs/
+/metrics-local.json
+/aggregate-metrics-local.json
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.ipynb_checkpoints/

@@ -19,3 +19,15 @@ The original game data file, coursework report, player-level predictions and ori
 On the supplied 19,667 rows, the split was 11,801 training, 3,931 validation, and 3,935 test. Validation RMSE selected ridge alpha=10; holdout RMSE 4.851 million dataset dollars (median baseline 7.348), R² .535, and MAE 2.560 (median baseline 2.178, so not an improvement on MAE). Validation macro-F1 selected KNN k=63; held-out macro-F1 .827 and accuracy .825 (majority baseline .108 and .274). Names are grouped since no unique player ID is available, but this cannot establish independent player identity; no time or out-of-season evaluation is available.
 
 The target is the dataset's game value, not real transfer price. Source/edition and licensing need confirmation before releasing any raw data or original team coursework. The original coursework is retained separately; this is a validation-methodology revision.
+
+## Second pass: reproducible synthetic smoke test and input hardening
+
+Run the complete CLI without obtaining any real game data:
+
+    python evaluate.py --synthetic
+
+The built-in fixture generates **240 entirely fictional rows**, seed 123. Its synthetic metrics exercise the pipeline only; they are not real FIFA evidence, player rankings or an independently validated model. Source, split counts, tier counts, group counts and candidate/selected metrics are emitted as aggregate JSON. For an authorized local CSV, the CLI also includes a SHA-256 fingerprint for reproducibility. Optional `--output results.json` saves the same aggregate JSON.
+
+The second pass normalizes name groups conservatively using Unicode NFKC, whitespace and case folding; this reduces accidental duplicate-player leakage but cannot uniquely identify players. It rejects missing player groups and invalid target ranges, coerces nonfinite predictor values to missing values for in-pipeline imputation, excludes oversized KNN candidates when training is small, and reports macro-F1 over all four fixed training-defined tiers even if a tier is absent in evaluation. Constant-target R² is represented as null, not a fabricated number. The historical supplied-data results above predate these changes; they have not been rerun on the private data for this pass.
+
+[Measured fictional-fixture smoke-test report](docs/synthetic-evaluation.json).

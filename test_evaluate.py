@@ -1,9 +1,31 @@
+import subprocess
+import sys
+import tempfile
 import unittest
+from pathlib import Path
 import numpy as np
 import pandas as pd
 from evaluate import (split_indices, labels, prep, CAT, CNUM, canonical_name, clean_data,
                       synthetic_fixture, run_dataframe, regression_metrics, clf_metrics, classify_candidates)
 class EvaluationTests(unittest.TestCase):
+    def test_cli_preserves_input_and_hard_link(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "input.csv"
+            synthetic_fixture(48).to_csv(source, index=False)
+            original = source.read_bytes()
+            alias = source.with_name("alias.json")
+            alias.hardlink_to(source)
+            for target in (source, alias):
+                with self.subTest(target=target):
+                    result = subprocess.run(
+                        [sys.executable, str(Path(__file__).with_name("evaluate.py")),
+                         str(source), "--output", str(target)],
+                        capture_output=True, text=True, timeout=60,
+                    )
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn("preserve the source CSV", result.stderr)
+                    self.assertEqual(source.read_bytes(), original)
+
     def test_same_names_never_cross_partitions(self):
         frame=pd.DataFrame({'Name':[f'p{i//2}' for i in range(200)]})
         tr,va,te=split_indices(frame)

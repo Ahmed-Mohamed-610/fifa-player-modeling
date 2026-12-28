@@ -173,6 +173,9 @@ def main():
     a=ap.parse_args()
     if bool(a.csv)==a.synthetic:
         ap.error('Supply exactly one authorized CSV path or --synthetic')
+    # samefile also catches hard links and symbolic links to the input.
+    if a.csv and a.output and a.csv.exists() and a.output.exists() and a.csv.samefile(a.output):
+        ap.error('Choose a different output file to preserve the source CSV')
     report=run_dataframe(synthetic_fixture(),source='SYNTHETIC FIXTURE ONLY (fictional data, seed 123)') if a.synthetic else run(a.csv)
     content=json.dumps(report,indent=2,allow_nan=False)
     if a.output:
